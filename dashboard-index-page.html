@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Dashboard — Starter Template</title>
+<style>
+  :root{
+    --bg:#f4f5f3;
+    --surface:#ffffff;
+    --surface-2:#f8f9f7;
+    --border:#e2e4e0;
+    --text:#161a18;
+    --muted:#6b726d;
+    --faint:#9aa19c;
+    --accent:#0f766e;
+    --accent-soft:#e6f4f1;
+    --accent-ink:#0b5e57;
+    --amber:#b45309;
+    --amber-soft:#fef3c7;
+    --red:#b42318;
+    --red-soft:#fef2f2;
+    --green:#067647;
+    --green-soft:#ecfdf3;
+    --radius:14px;
+    --radius-sm:10px;
+    --shadow:0 1px 2px rgba(16,24,20,.05), 0 8px 24px rgba(16,24,20,.04);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e100f;
+      --surface:#171918;
+      --surface-2:#1e2120;
+      --border:#2a2e2c;
+      --text:#eef1ef;
+      --muted:#a3aba6;
+      --faint:#7d857f;
+      --accent:#2dd4bf;
+      --accent-soft:#12312e;
+      --accent-ink:#5eead4;
+      --amber-soft:#2e2410;
+      --red-soft:#2e1715;
+      --green-soft:#12291e;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family: ui-sans-system, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:inherit}
+  .mono{font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums}
+
+  /* Layout */
+  .shell{display:grid; grid-template-columns:248px 1fr; min-height:100vh}
+  @media (max-width:860px){ .shell{grid-template-columns:1fr} }
+
+  /* Sidebar */
+  .sidebar{
+    background:var(--surface); border-right:1px solid var(--border);
+    padding:20px 14px; display:flex; flex-direction:column; gap:6px;
+    position:sticky; top:0; height:100vh;
+  }
+  .brand{display:flex; align-items:center; gap:10px; padding:4px 8px 18px}
+  .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:-.02em}
+  .brand b{font-size:15px; letter-spacing:-.02em; display:block; line-height:1.1}
+  .brand span{font-size:12px; color:var(--muted)}
+  .nav-label{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); padding:14px 10px 6px; font-weight:700}
+  .nav-item{
+    display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:9px;
+    font-size:14px; font-weight:500; color:var(--muted); text-decoration:none; border:0; background:transparent; width:100%; text-align:left; cursor:pointer;
+  }
+  .nav-item svg{width:18px;height:18px;flex:none}
+  .nav-item:hover{background:var(--surface-2); color:var(--text)}
+  .nav-item.active{background:var(--accent-soft); color:var(--accent-ink)}
+  .sidebar-foot{margin-top:auto; border-top:1px solid var(--border); padding-top:14px}
+  .user-row{display:flex; gap:10px; align-items:center; padding:6px 8px}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .user-row b{font-size:13px;display:block;line-height:1.2}
+  .user-row span{font-size:12px;color:var(--muted)}
+  @media (max-width:860px){
+    .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+    .brand{padding:0 8px 0 0}
+    .nav-label,.sidebar-foot{display:none}
+    .nav-item{width:auto;padding:8px 10px}
+    .nav-item span.lbl{display:none}
+    @media (min-width:520px){ .nav-item span.lbl{display:inline} }
+  }
+
+  /* Main */
+  .main{padding:28px 28px 48px; max-width:1180px; width:100%; margin:0 auto}
+  @media (max-width:640px){ .main{padding:18px 16px 40px} }
+
+  .topbar{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-start; justify-content:space-between; margin-bottom:22px}
+  .topbar h1{font-size:28px; letter-spacing:-.03em; margin:0; line-height:1.1; font-weight:750}
+  .topbar p{margin:6px 0 0; color:var(--muted); font-size:14px}
+  .actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+  .search{
+    display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border);
+    border-radius:999px; padding:0 12px; min-height:38px; min-width:200px;
+  }
+  .search input{border:0; outline:0; background:transparent; color:var(--text); font-size:14px; width:100%}
+  .search svg{width:16px;height:16px;color:var(--faint);flex:none}
+  .btn{
+    border:1px solid var(--border); background:var(--surface); color:var(--text);
+    padding:0 14px; border-radius:999px; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+  }
+  .btn-primary{background:var(--text); color:var(--bg); border-color:var(--text)}
+  .btn:hover{filter:brightness(.98)}
+  @media (prefers-color-scheme: dark){ .btn:hover{filter:brightness(1.15)} }
+
+  /* Range pills */
+  .range{display:inline-flex; background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px}
+  .range button{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;min-height:32px}
+  .range button.active{background:var(--text); color:var(--bg)}
+
+  /* Stat cards */
+  .stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:14px}
+  @media (max-width:980px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:480px){ .stats{grid-template-columns:1fr 1fr; gap:10px} }
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow)}
+  .stat{padding:18px}
+  .stat-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+  .stat-label{font-size:13px; color:var(--muted); font-weight:600}
+  .stat-icon{width:32px;height:32px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center}
+  .stat-icon svg{width:16px;height:16px}
+  .stat-value{font-size:28px; font-weight:750; letter-spacing:-.03em; line-height:1}
+  .stat-sub{margin-top:8px; font-size:13px; display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+  .pill{font-size:12px; font-weight:700; padding:2px 7px; border-radius:999px}
+  .pill.up{background:var(--green-soft); color:var(--green)}
+  .pill.down{background:var(--red-soft); color:var(--red)}
+  .muted{color:var(--muted)}
+
+  /* Grid below stats */
+  .grid{display:grid; grid-template-columns:1.9fr 1fr; gap:14px; margin-bottom:14px}
+  @media (max-width:980px){ .grid{grid-template-columns:1fr} }
+  .panel{padding:20px}
+  .panel-head{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:16px; flex-wrap:wrap}
+  .panel-head h2{font-size:16px; margin:0; letter-spacing:-.01em}
+  .panel-head p{margin:3px 0 0; font-size:13px; color:var(--muted)}
+  .legend{display:flex; gap:14px; font-size:12px; color:var(--muted)}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+
+  /* Bars for sources */
+  .source{margin-bottom:16px}
+  .source:last-child{margin-bottom:0}
+  .source-row{display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px}
+  .source-row b{font-weight:600}
+  .bar{height:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:999px; overflow:hidden}
+  .bar > div{height:100%; background:var(--accent); border-radius:999px}
+  .bar > div.alt{background:#d97706}
+  .bar > div.alt2{background:#64748b}
+
+  /* Table */
+  .table-wrap{overflow:visible}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  th{ text-align:left; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); font-weight:700; padding:0 12px 10px; border-bottom:1px solid var(--border)}
+  td{padding:13px 12px; border-bottom:1px solid var(--border); vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .status{font-size:12px; font-weight:700; padding:3px 8px; border-radius:999px; white-space:nowrap}
+  .status.done{background:var(--green-soft); color:var(--green)}
+  .status.pending{background:var(--amber-soft); color:var(--amber)}
+  .status.failed{background:var(--red-soft); color:var(--red)}
+  @media (max-width:700px){
+    thead{display:none}
+    table, tbody, tr, td{display:block; width:100%}
+    tr{border:1px solid var(--border); border-radius:12px; padding:8px 4px; margin-bottom:10px; background:var(--surface-2)}
+    td{border:0; padding:6px 12px; display:flex; justify-content:space-between; gap:16px}
+    td::before{content:attr(data-label); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--faint)}
+  }
+  .empty{padding:28px 12px; text-align:center; color:var(--muted); font-size:14px; display:none}
+
+  /* Bottom row */
+  .bottom{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media (max-width:860px){ .bottom{grid-template-columns:1fr} }
+  .steps{list-style:none; margin:0; padding:0; display:grid; gap:12px}
+  .steps li{display:flex; gap:11px; font-size:14px}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:12px;font-weight:800;display:grid;place-items:center;flex:none;margin-top:1px}
+  .steps b{display:block; font-size:14px}
+  .steps span{color:var(--muted); font-size:13px}
+  code{font-family:ui-monospace,Menlo,monospace; font-size:.92em; background:var(--surface-2); border:1px solid var(--border); padding:1px 5px; border-radius:6px}
+  .activity{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .activity li{display:flex;gap:11px;font-size:14px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:6px;flex:none}
+  .dot.amber{background:#d97706}.dot.slate{background:#94a3b8}
+  .activity span{color:var(--muted); font-size:13px; display:block}
+  footer{margin-top:22px; font-size:12px; color:var(--faint); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ============ SIDEBAR — edit links to match your project ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div><b>Dashboard</b><span>Starter template</span></div>
+    </div>
+
+    <div class="nav-label">Main</div>
+    <button class="nav-item active" data-nav="Overview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span class="lbl">Overview</span>
+    </button>
+    <button class="nav-item" data-nav="Analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+      <span class="lbl">Analytics</span>
+    </button>
+    <button class="nav-item" data-nav="Orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="lbl">Orders</span>
+    </button>
+    <button class="nav-item" data-nav="Customers">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="lbl">Customers</span>
+    </button>
+
+    <div class="nav-label">Manage</div>
+    <button class="nav-item" data-nav="Products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+      <span class="lbl">Products</span>
+    </button>
+    <button class="nav-item" data-nav="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span class="lbl">Settings</span>
+    </button>
+
+    <div class="sidebar-foot">
+      <div class="user-row">
+        <div class="avatar">YO</div>
+        <div><b>Your Name</b><span>Admin · Edit me</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">Overview</h1>
+        <p id="pageSub">Welcome back — here's what's happening today, Tuesday 1 December 2026.</p>
+      </div>
+      <div class="actions">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" placeholder="Search orders…" aria-label="Search orders" />
+        </label>
+        <button class="btn" id="exportBtn">Export</button>
+        <button class="btn btn-primary" id="newBtn">+ New report</button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div class="range" role="group" aria-label="Date range">
+        <button data-range="7">7 days</button>
+        <button data-range="30" class="active">30 days</button>
+        <button data-range="90">90 days</button>
+      </div>
+      <span class="muted" style="font-size:13px" id="rangeNote">Showing sample data · Last 30 days</span>
+    </div>
+
+    <!-- Stat cards — replace values in the DATA object in the script below -->
+    <section class="stats" aria-label="Key metrics">
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Total revenue</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div>
+        <div class="stat-value mono" data-stat="revenue">$48,290</div>
+        <div class="stat-sub"><span class="pill up" data-delta="revenue">↑ 12.5%</span><span class="muted">vs previous period</span></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Active users</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span></div>
+        <div class="stat-value mono" data-stat="users">8,431</div>
+        <div class="stat-sub"><span class="pill up" data-delta="users">↑ 8.2%</span><span class="muted">vs previous period</span></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Orders</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg></span></div>
+        <div class="stat-value mono" data-stat="orders">1,204</div>
+        <div class="stat-sub"><span class="pill down" data-delta="orders">↓ 1.4%</span><span class="muted">vs previous period</span></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-top"><span class="stat-label">Conversion rate</span><span class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span></div>
+        <div class="stat-value mono" data-stat="conversion">3.6%</div>
+        <div class="stat-sub"><span class="pill up" data-delta="conversion">↑ 0.4 pts</span><span class="muted">vs previous period</span></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- Chart -->
+      <div class="card panel">
+        <div class="panel-head">
+          <div><h2>Revenue</h2><p id="chartSub">Daily revenue · Last 30 days</p></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>This period</span><span><i style="background:#cbd5e1"></i>Previous</span></div>
+        </div>
+        <svg id="chart" viewBox="0 0 640 240" width="100%" height="240" role="img" aria-label="Revenue line chart" style="display:block">
+          <g id="chartGrid"></g>
+          <path id="chartPrev" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 5" />
+          <path id="chartArea" fill="var(--accent)" opacity="0.08" stroke="none" />
+          <path id="chartLine" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+          <g id="chartDots"></g>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px">
+          <span id="chartStart">1 Nov</span><span id="chartMid">15 Nov</span><span id="chartEnd">30 Nov</span>
+        </div>
+      </div>
+
+      <!-- Traffic sources -->
+      <div class="card panel">
+        <div class="panel-head"><div><h2>Traffic sources</h2><p>Where visitors came from</p></div></div>
+        <div class="source"><div class="source-row"><b>Organic search</b><span class="mono">42%</span></div><div class="bar"><div style="width:42%"></div></div></div>
+        <div class="source"><div class="source-row"><b>Direct</b><span class="mono">28%</span></div><div class="bar"><div class="alt" style="width:28%"></div></div></div>
+        <div class="source"><div class="source-row"><b>Social</b><span class="mono">18%</span></div><div class="bar"><div class="alt2" style="width:18%"></div></div></div>
+        <div class="source"><div class="source-row"><b>Referral</b><span class="mono">12%</span></div><div class="bar"><div style="width:12%;background:#94a3b8"></div></div></div>
+        <p class="muted" style="font-size:13px;margin:18px 0 0">Tip: edit these bars in the HTML — each width is just a percentage.</p>
+      </div>
+    </section>
+
+    <!-- Table -->
+    <section class="card panel" style="margin-bottom:14px">
+      <div class="panel-head">
+        <div><h2>Recent orders</h2><p>Sample rows — swap in your own data or fetch from an API</p></div>
+        <span class="muted" style="font-size:13px" id="tableCount">5 orders</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+        <div class="empty" id="emptyState">No orders match your search.</div>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <div class="card panel">
+        <div class="panel-head"><div><h2>Make it yours</h2><p>Three quick steps for GitHub</p></div></div>
+        <ol class="steps">
+          <li><span class="step-num">1</span><div><b>Copy this file as <code>index.html</code></b><span>Drop it in the root of your repo — no build step needed.</span></div></li>
+          <li><span class="step-num">2</span><div><b>Replace the sample data</b><span>Edit the <code>DATA</code> and <code>ORDERS</code> objects at the bottom of the file.</span></div></li>
+          <li><span class="step-num">3</span><div><b>Turn on GitHub Pages</b><span>Repo → Settings → Pages → Deploy from branch → <code>main</code> / root.</span></div></li>
+        </ol>
+      </div>
+      <div class="card panel">
+        <div class="panel-head"><div><h2>Recent activity</h2><p>Placeholder feed</p></div></div>
+        <ul class="activity">
+          <li><span class="dot"></span><div>New order #1042 completed<span>2 hours ago · $189.00</span></div></li>
+          <li><span class="dot amber"></span><div>Inventory low on 3 products<span>5 hours ago · Check Products page</span></div></li>
+          <li><span class="dot slate"></span><div>Weekly report generated<span>Yesterday · Analytics</span></div></li>
+          <li><span class="dot"></span><div>12 new sign-ups today<span>Yesterday · Customers</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>Dashboard starter · Single-file HTML, CSS &amp; JS</span>
+      <span>Light &amp; dark mode follow your system setting</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // ============================================================
+  //  EDIT ME — all sample data lives here
+  // ============================================================
+  var DATA = {
+    "7":  { revenue:"$12,480", users:"2,914", orders:"312",  conversion:"3.2%",
+            deltas:{revenue:"+6.1%", users:"+4.0%", orders:"+2.8%", conversion:"+0.2 pts"},
+            chart:[22,28,24,32,30,38,36], chartPrev:[20,24,22,26,28,30,29],
+            labels:["25 Nov","28 Nov","1 Dec"], sub:"Daily revenue · Last 7 days" },
+    "30": { revenue:"$48,290", users:"8,431", orders:"1,204", conversion:"3.6%",
+            deltas:{revenue:"+12.5%", users:"+8.2%", orders:"-1.4%", conversion:"+0.4 pts"},
+            chart:[28,32,30,38,42,40,48,52,49,58,62,60], chartPrev:[24,28,27,32,35,34,40,42,41,46,48,47],
+            labels:["1 Nov","15 Nov","30 Nov"], sub:"Daily revenue · Last 30 days" },
+    "90": { revenue:"$138,940", users:"24,102", orders:"3,618", conversion:"3.4%",
+            deltas:{revenue:"+18.9%", users:"+14.6%", orders:"+9.3%", conversion:"+0.1 pts"},
+            chart:[20,26,24,32,38,36,44,50,48,58,64,72], chartPrev:[18,22,21,27,30,29,36,40,39,45,49,52],
+            labels:["3 Sep","15 Oct","30 Nov"], sub:"Weekly revenue · Last 90 days" }
+  };
+
+  var ORDERS = [
+    { id:"#1042", customer:"Alicia Gomez",  date:"1 Dec 2026",  amount:"$189.00",  status:"Completed", cls:"done" },
+    { id:"#1041", customer:"Ben Carter",    date:"30 Nov 2026", amount:"$74.50",   status:"Pending",   cls:"pending" },
+    { id:"#1040", customer:"Priya Nair",    date:"30 Nov 2026", amount:"$320.00",  status:"Completed", cls:"done" },
+    { id:"#1039", customer:"Tom Becker",    date:"29 Nov 2026", amount:"$49.99",   status:"Failed",    cls:"failed" },
+    { id:"#1038", customer:"Sara Lindqvist",date:"29 Nov 2026", amount:"$215.75",  status:"Completed", cls:"done" }
+  ];
+
+  // ---- Chart rendering ----
+  function buildPath(values, w, h, pad){
+    var max = Math.max.apply(null, values) * 1.15;
+    var min = 0;
+    var stepX = (w - pad*2) / (values.length - 1);
+    return values.map(function(v,i){
+      var x = pad + i*stepX;
+      var y = h - pad - ((v-min)/(max-min))*(h - pad*2);
+      return {x:x, y:y};
+    });
+  }
+  function pointsToPath(pts){
+    return pts.map(function(p,i){ return (i===0?"M":"L") + p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" ");
+  }
+  function renderChart(key){
+    var d = DATA[key];
+    var W=640, H=240, PAD=14;
+    var pts = buildPath(d.chart, W, H, PAD);
+    var prev = buildPath(d.chartPrev, W, H, PAD);
+    document.getElementById("chartLine").setAttribute("d", pointsToPath(pts));
+    document.getElementById("chartPrev").setAttribute("d", pointsToPath(prev));
+    var area = pointsToPath(pts) + " L" + pts[pts.length-1].x.toFixed(1) + " " + (H-PAD) + " L" + pts[0].x.toFixed(1) + " " + (H-PAD) + " Z";
+    document.getElementById("chartArea").setAttribute("d", area);
+    // gridlines
+    var grid = "";
+    for(var i=0;i<4;i++){ var y = PAD + i*((H-PAD*2)/3); grid += '<line x1="'+PAD+'" y1="'+y+'" x2="'+(W-PAD)+'" y2="'+y+'" stroke="var(--border)" stroke-width="1"/>'; }
+    document.getElementById("chartGrid").innerHTML = grid;
+    // dots on last point only (cleaner)
+    var last = pts[pts.length-1];
+    document.getElementById("chartDots").innerHTML = '<circle cx="'+last.x+'" cy="'+last.y+'" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>';
+    document.getElementById("chartStart").textContent = d.labels[0];
+    document.getElementById("chartMid").textContent = d.labels[1];
+    document.getElementById("chartEnd").textContent = d.labels[2];
+    document.getElementById("chartSub").textContent = d.sub;
+    // stats
+    document.querySelector('[data-stat="revenue"]').textContent = d.revenue;
+    document.querySelector('[data-stat="users"]').textContent = d.users;
+    document.querySelector('[data-stat="orders"]').textContent = d.orders;
+    document.querySelector('[data-stat="conversion"]').textContent = d.conversion;
+    ["revenue","users","orders","conversion"].forEach(function(k){
+      var el = document.querySelector('[data-delta="'+k+'"]');
+      var val = d.deltas[k];
+      var up = val.charAt(0) !== "-";
+      el.textContent = (up ? "↑ " : "↓ ") + val.replace("-","").replace("+","");
+      el.className = "pill " + (up ? "up" : "down");
+    });
+    document.getElementById("rangeNote").textContent = "Showing sample data · Last " + key + " days";
+  }
+
+  // ---- Orders table ----
+  function renderOrders(filter){
+    var q = (filter||"").toLowerCase().trim();
+    var rows = ORDERS.filter(function(o){
+      return !q || (o.id+" "+o.customer+" "+o.status).toLowerCase().indexOf(q) !== -1;
+    });
+    var tbody = document.getElementById("ordersBody");
+    tbody.innerHTML = rows.map(function(o){
+      return "<tr>"+
+        '<td data-label="Order"><span class="mono">'+o.id+"</span></td>"+
+        '<td data-label="Customer">'+o.customer+"</td>"+
+        '<td data-label="Date">'+o.date+"</td>"+
+        '<td data-label="Amount"><span class="mono">'+o.amount+"</span></td>"+
+        '<td data-label="Status"><span class="status '+o.cls+'">'+o.status+"</span></td>"+
+      "</tr>";
+    }).join("");
+    document.getElementById("emptyState").style.display = rows.length ? "none" : "block";
+    document.getElementById("tableCount").textContent = rows.length + (rows.length===1 ? " order" : " orders");
+  }
+
+  // ---- Interactions ----
+  document.querySelectorAll(".range button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".range button").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      renderChart(btn.getAttribute("data-range"));
+    });
+  });
+  document.getElementById("searchInput").addEventListener("input", function(e){ renderOrders(e.target.value); });
+
+  document.querySelectorAll(".nav-item").forEach(function(item){
+    item.addEventListener("click", function(){
+      document.querySelectorAll(".nav-item").forEach(function(n){ n.classList.remove("active"); });
+      item.classList.add("active");
+      var name = item.getAttribute("data-nav");
+      document.getElementById("pageTitle").textContent = name;
+      document.getElementById("pageSub").textContent = name === "Overview"
+        ? "Welcome back — here's what's happening today, Tuesday 1 December 2026."
+        : name + " — this is a starter page. Replace this section with your " + name.toLowerCase() + " content.";
+    });
+  });
+
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var csv = "Order,Customer,Date,Amount,Status\n" + ORDERS.map(function(o){ return [o.id,o.customer,o.date,o.amount,o.status].join(","); }).join("\n");
+    var blob = new Blob([csv], {type:"text/csv"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "orders.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("newBtn").addEventListener("click", function(){
+    var input = document.getElementById("searchInput");
+    input.focus();
+    input.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  renderChart("30");
+  renderOrders("");
+</script>
+</body>
+</html>
